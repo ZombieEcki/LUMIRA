@@ -118,10 +118,35 @@ async function connectWifi(ssid, psk) {
 		}
 		await run(["connection", "up", CON_NAME], { timeout: 30000 });
 		const active = await getActiveSsid();
-		return { ok: active === ssid, ssid: active };
+		if (active !== ssid) throw Object.assign(new Error(`verbunden mit "${active}" statt "${ssid}"`), { stderr: "" });
+		return { ok: true, ssid: active };
 	} catch (err) {
-		throw new Error(`WLAN-Verbindung zu "${ssid}" fehlgeschlagen: ${(err.stderr || err.message).trim()}`);
+		// Profil mit falschem Passwort nicht liegen lassen – sonst versucht
+		// NetworkManager es immer wieder und stört das Setup-WLAN
+		await run(["connection", "delete", CON_NAME]).catch(() => {});
+		throw wifiError(ssid, err);
 	}
+}
+
+// nmcli-Fehler in eine verständliche Ursache übersetzen (reason + Satz fürs Handy)
+function wifiError(ssid, err) {
+	const text = String((err && (err.stderr || err.message)) || "");
+	let reason = "other";
+	let message = `LUMIRA konnte sich nicht mit „${ssid}“ verbinden. Bitte erneut versuchen.`;
+	if (/secrets were required|no secrets|wrong password|4-way handshake/i.test(text)) {
+		reason = "password";
+		message = `Das WLAN-Passwort für „${ssid}“ stimmt nicht. Bitte erneut eingeben.`;
+	} else if (/no network with ssid|could not be found/i.test(text)) {
+		reason = "not-found";
+		message = `„${ssid}“ ist nicht in Reichweite. Steht LUMIRA nah genug am Router?`;
+	} else if (err && err.killed) {
+		reason = "timeout";
+		message = `„${ssid}“ hat nicht geantwortet. Passwort und Abstand zum Router prüfen und erneut versuchen.`;
+	}
+	const e = new Error(message);
+	e.reason = reason;
+	e.detail = text.trim();
+	return e;
 }
 
 async function ensureApProfile(ssid, psk) {
@@ -184,6 +209,7 @@ module.exports = {
 	getActiveSsid,
 	scanWifi,
 	connectWifi,
+	wifiError,
 	startHotspot,
 	stopHotspot,
 	isHotspotActive,

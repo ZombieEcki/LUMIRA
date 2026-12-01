@@ -393,9 +393,11 @@ um den aktuellen Stand zu sehen.
 
 ---
 
-## 🐛 Bekannte Bugs (offen)
+## 🐛 Bekannte Bugs
 
 Gefunden beim echten Praxistest der WLAN-Ersteinrichtung auf dem Pi.
+Beide behoben in `lumira-portal/lib/wifi-setup.js` (Portal antwortet sofort,
+schaltet danach um; Handy prüft Setup-WLAN und Heimnetz-Adresse abwechselnd).
 
 ### 1. Nach erfolgreicher WLAN-Verbindung im Setup kein automatischer Rücksprung
 **Was passiert:** Handy ist mit dem Setup-Access-Point „LUMIRA-Setup" verbunden,
@@ -416,7 +418,10 @@ selbst wieder mit dem bekannten Heimnetz verbinden (Auto-Join) - das kann das
 Portal nicht erzwingen, nur per Polling erkennen. Nach einem Timeout (z.B.
 60s) auf die bisherige manuelle Anleitung zurückfallen.
 
-**Status:** offen, noch nicht umgesetzt.
+**Status:** ✅ behoben – die Seite fragt alle 2,5 s `/api/wifi/attempt` im
+Setup-WLAN und unter der Heimnetz-Adresse ab und springt bei Erfolg dorthin;
+nach 60 s zeigt sie die Anleitung und prüft weiter (bis 5 min).
+Noch auf dem Pi zu prüfen (mDNS `lumira.local` auf Android/iOS).
 
 ### 2. Falsches WLAN-Passwort reißt den Setup-Access-Point ab
 **Was passiert:** Wird im Setup ein falsches Passwort fürs Heimnetz
@@ -437,7 +442,11 @@ das Handy erneut Zugriff aufs Portal bekommt, und die Fehlermeldung soll
 klar sagen "WLAN-Passwort falsch" statt eines generischen nmcli-Fehlers -
 mit Aufforderung, es erneut einzugeben.
 
-**Status:** offen, noch nicht umgesetzt.
+**Status:** ✅ behoben – Passwortlänge (8–63) wird vor dem Umschalten
+geprüft; schlägt die Verbindung fehl, wird das Profil gelöscht, „LUMIRA-Setup“
+neu gestartet und der Grund (Passwort falsch / nicht in Reichweite / keine
+Antwort) beim Zurückkommen angezeigt. Der Watchdog lässt den Hotspot während
+des Wechsels in Ruhe (`connectingUntil`). Noch auf dem Pi zu prüfen.
 
 ---
 

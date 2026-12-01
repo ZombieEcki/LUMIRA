@@ -70,6 +70,8 @@
     loadWifiList();
     $("#wifi-rescan").addEventListener("click", loadWifiList);
     $("#setup-connect").addEventListener("click", connectWifi);
+    // Zurück im Setup-WLAN nach einem Fehlversuch (Seite neu geöffnet): Grund gleich zeigen
+    api("/api/wifi/attempt").then(function (a) { if (a.state === "failed") setupFailed(a.message); }).catch(function () {});
   }
 
   function loadWifiList() {
@@ -108,17 +110,63 @@
     var btn = $("#setup-connect");
     msg.innerHTML = "";
     if (!ssid) { msg.innerHTML = '<div class="msg error">Bitte zuerst ein Netzwerk auswählen.</div>'; return; }
+    if (psk && (psk.length < 8 || psk.length > 63)) { msg.innerHTML = '<div class="msg error">Ein WLAN-Passwort hat 8 bis 63 Zeichen. Bitte prüfen.</div>'; return; }
     btn.disabled = true;
+    $("#setup-psk").disabled = true;
     $("#setup-status").textContent = "Verbinde…";
     api("/api/wifi/connect", { method: "POST", body: { ssid: ssid, psk: psk } }).then(function () {
-      $("#setup-status").textContent = "";
-      msg.innerHTML = '<div class="msg ok">Verbunden! Bitte verbinde dein Handy jetzt ebenfalls mit dem Heimnetz und rufe die Portal-Adresse erneut auf.</div>';
-      $("#setup-psk").disabled = true;
-    }).catch(function (err) {
-      btn.disabled = false;
-      $("#setup-status").textContent = "";
-      msg.innerHTML = '<div class="msg error">' + escapeHtml(err.message) + "</div>";
-    });
+      waitForWifi(ssid);
+    }).catch(function (err) { setupFailed(err.message); });
+  }
+
+  function setupFailed(text) {
+    $("#setup-connect").disabled = false;
+    var p = $("#setup-psk");
+    p.disabled = false;
+    p.value = "";
+    $("#setup-status").textContent = "";
+    $("#setup-msg").innerHTML = '<div class="msg error">' + escapeHtml(text) + "</div>";
+    p.focus();
+  }
+
+  // Der Pi hat nur einen WLAN-Chip: Beim Wechsel ist „LUMIRA-Setup“ kurz weg.
+  // Wir fragen deshalb abwechselnd hier (Setup-WLAN wieder da → Fehler zeigen)
+  // und unter der Heimnetz-Adresse (Wechsel geklappt → dorthin springen).
+  function waitForWifi(ssid) {
+    var home = (STATUS && STATUS.portalUrl) || "http://lumira.local:8092";
+    var started = Date.now();
+    var manual = false;
+    $("#setup-status").textContent = "";
+    $("#setup-msg").innerHTML = '<div class="msg">LUMIRA verbindet sich mit „' + escapeHtml(ssid) + '“ … Dein Handy verliert dabei kurz die Verbindung zu „LUMIRA-Setup“. ' +
+      "Diese Seite wechselt von selbst ins Heimnetz, sobald es geklappt hat.</div>";
+    function ask(url) {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var t = setTimeout(function () { if (ctl) ctl.abort(); }, 3000);
+      return fetch(url, { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (d) { clearTimeout(t); return d; });
+    }
+    function tick() {
+      Promise.all([ask("/api/wifi/attempt"), ask(home + "/api/wifi/attempt")]).then(function (r) {
+        var here = r[0], there = r[1];
+        if ((there && there.state === "connected" && there.ssid === ssid) || (here && here.state === "connected")) {
+          location.href = home + "/";
+          return;
+        }
+        if (here && here.state === "failed") { setupFailed(here.message); return; }
+        var waited = Date.now() - started;
+        // Nach einer Minute ohne Rückmeldung: Anleitung zeigen, weiter im Hintergrund prüfen
+        if (waited > 60000 && !manual) {
+          manual = true;
+          $("#setup-msg").innerHTML = '<div class="msg">Noch keine Rückmeldung. Verbinde dein Handy mit „' + escapeHtml(ssid) + '“ und öffne ' +
+            '<b>' + escapeHtml(home.replace(/^https?:\/\//, "")) + "</b>. Ist dort nichts zu erreichen, verbinde dich wieder mit „LUMIRA-Setup“ – " +
+            "hier steht dann, was nicht geklappt hat.</div>";
+        }
+        if (waited < 5 * 60000) setTimeout(tick, 2500);
+      });
+    }
+    setTimeout(tick, 3000);
   }
 
   // ---------------------------------------------------------------------

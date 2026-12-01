@@ -47,6 +47,11 @@ async function main() {
 	const settings = settingsLib.load();
 
 	if (current.mode === modeLib.MODES.SETUP) {
+		// Gerade läuft ein WLAN-Wechsel aus dem Setup (lib/wifi-setup.js): Hotspot ist absichtlich aus
+		if (current.connectingUntil && Date.now() < current.connectingUntil) {
+			log("WLAN-Wechsel läuft – Hotspot bleibt aus");
+			return;
+		}
 		// Selbstheilung: Falls der Hotspot z.B. nach einem Absturz nicht mehr
 		// läuft, aber wir laut Zustand im Setup-Modus sein sollten, neu starten.
 		const active = await netLib.isHotspotActive();

@@ -227,3 +227,10 @@ insbesondere:
   `sudo`)?
 - landet die Captive-Portal-Weiterleitung tatsächlich auf allen
   gängigen Handy-Betriebssystemen (iOS/Android) auf der Portal-Seite?
+- WLAN-Wechsel aus dem Setup (`lib/wifi-setup.js`): Der Pi hat nur einen
+  WLAN-Chip, deshalb antwortet `POST /api/wifi/connect` sofort (202) und
+  schaltet erst danach um. Das Handy fragt `GET /api/wifi/attempt` im
+  Setup-WLAN und unter `http://<hostname>.local:8092` ab. Prüfen: Wird
+  `lumira.local` auf Android/iOS im Heimnetz aufgelöst (sonst greift die
+  Anleitung nach 60 s)? Meldet nmcli bei falschem Passwort „Secrets were
+  required“, und ist „LUMIRA-Setup“ danach wieder da?

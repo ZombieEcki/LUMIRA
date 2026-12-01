@@ -20,6 +20,7 @@ const complimentsLib = require("./lib/compliments");
 const familyplanLib = require("./lib/familyplan");
 const modeLib = require("./lib/mode");
 const netLib = require("./lib/net");
+const { createWifiSetup } = require("./lib/wifi-setup");
 const authLib = require("./lib/auth");
 const systemLib = require("./lib/system");
 const alarmSoundLib = require("./lib/alarm-sound");
@@ -687,19 +688,25 @@ app.get("/api/wifi/scan", requireAuth, async (req, res) => {
 	}
 });
 
-app.post("/api/wifi/connect", requireAuth, async (req, res) => {
-	const { ssid, psk } = req.body || {};
-	if (!ssid) return res.status(400).json({ error: "SSID fehlt" });
+// Antwortet sofort (202) und schaltet danach um – siehe lib/wifi-setup.js
+const wifiSetup = createWifiSetup({ net: netLib, settingsLib, modeLib });
+app.post("/api/wifi/connect", requireAuth, (req, res) => {
 	try {
-		const result = await netLib.connectWifi(ssid, psk);
-		if (!result.ok) return res.status(502).json({ error: "Verbindung hergestellt, aber SSID stimmt nicht überein" });
-		settingsLib.patch({ network: { homeSsid: ssid, homePsk: psk || "", mode: "family" } });
-		modeLib.set(modeLib.MODES.FAMILY, { reason: "wifi-connected" });
-		await netLib.stopHotspot().catch(() => {});
-		res.json({ ok: true, ssid: result.ssid });
+		const { attempt } = wifiSetup.start(req.body && req.body.ssid, req.body && req.body.psk);
+		res.status(202).json(attempt);
 	} catch (err) {
-		res.status(502).json({ error: err.message });
+		res.status(err.status || 500).json({ error: err.message });
 	}
+});
+
+// Stand des Versuchs. Ohne Anmeldung und für andere Adressen lesbar (CORS): Das
+// Handy fragt hier auch unter der Heimnetz-Adresse nach, ob der Wechsel geklappt
+// hat. Enthält nur Zustand, WLAN-Name und den Satz für den Nutzer.
+app.get("/api/wifi/attempt", (req, res) => {
+	const a = wifiSetup.status();
+	res.set("Access-Control-Allow-Origin", "*");
+	res.set("Cache-Control", "no-store");
+	res.json({ state: a.state, ssid: a.ssid || "", reason: a.reason || "", message: a.message || "" });
 });
 
 app.post("/api/setup-mode", requireAuth, async (req, res) => {
