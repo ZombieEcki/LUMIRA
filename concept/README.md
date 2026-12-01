@@ -14,6 +14,7 @@ sind. Aktueller Umsetzungsstand jeweils in [CHECKLIST.md](../CHECKLIST.md).
 | [portal-neuordnung.md](portal-neuordnung.md) | Portal neu ordnen: Bereiche Start · Bildschirm · Familienplan/Extras · Alarm · Einstellungen, Übersicht mit Ziehen, eine Speicherart |
 | [benutzerkonten.md](benutzerkonten.md) | Eigenes Konto je Familienmitglied: Erwachsene verwalten, Kinder sehen den Familienplan und haken ihre Dienste ab |
 | [overlays.md](overlays.md) | Overlays im Portal: Rückfrage, Hinweis mit Rückgängig, Aufklapper, Blatt – eine Logik; Familien-Overlay neu |
+| [musik.md](musik.md) | „Jetzt läuft“ unten rechts: ein Modul, Quellen Home Assistant (empfohlen), LUMIRA als Spotify-Lautsprecher, Spotify direkt |
 
 Neue Ideen kommen als eigene Markdown-Datei hierher, sobald sie über eine
 kurze Notiz hinaus konkret genug sind, um sie auszuformulieren.

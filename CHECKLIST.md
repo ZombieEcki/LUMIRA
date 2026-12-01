@@ -380,6 +380,17 @@ um den aktuellen Stand zu sehen.
 - [ ] Später: Export/Import, Abgleich mit Apple/Google/Microsoft
 - [x] Warnung beim Einschalten des zweiten Spezialmoduls („Extras“, mit To-do-Liste umgesetzt)
 
+### Portal: Overlays – eine Logik für Rückfragen und Hinweise ([Konzept](concept/overlays.md))
+- [x] `overlay.js`: Rückfragen statt `confirm`/`prompt` (Frage als Titel, Folge-Marke, Verb-Knöpfe,
+      Eingabe mit Prüfung); Test verbietet `confirm`/`prompt`/`alert` im Portal
+- [x] Hinweise unten nacheinander, Fehler rot und stehend, Aktion „Rückgängig“
+- [x] Rückgängig statt Rückfrage: Aufgabe, leere Kategorie, Feed, Layout löschen
+- [x] Familien-Overlay an den Avataren (Mitglieder, Als Nächstes, + Mitglied / Besondere Tage /
+      Familienplan), am Handy als Blatt von unten
+- [x] Zurück-Taste am Handy schließt Overlays, Live-Bild und Zuschneiden
+- [ ] Datum und Auswahlfelder auf denselben Aufklapper, Editoren am Handy als Blatt
+- [ ] Auf echtem iPhone und Android-Handy prüfen (Zurück-Taste, Blatt von unten)
+
 ---
 
 ## 🐛 Bekannte Bugs (offen)
@@ -445,8 +456,10 @@ mit Aufforderung, es erneut einzugeben.
 | 9 | **Alexa-Integration** (Ansagen bei Alarm, Sprachsteuerung für Kompliments-Schalter) | 📋 geplant |
 | 10 | **Sprüche von MMM-SmartCompliments in `compliments.json`** – vom Portal bearbeitbar statt in `config.js` fest codiert | 🟡 Phase 1-3 umgesetzt (Portal-Seite „Sprüche" + Stimmungs-Auswahl + Live-Reload, [concept/smartcompliments-json.md](concept/smartcompliments-json.md)); Live-Reload noch auf echter Pi-Hardware zu verifizieren; Phasen 4-7 (Migration, enabled/pinned, Import/Export, personMessages, Mehrsprachigkeit) offen |
 | 11 | **Familienplan** – Wochendienste (4 Personen × 2 Dienste) mit fairer automatischer Rotation, neues Modul `MMM-FamilyPlan` oben links, Verwaltung im Portal | 🟡 Phase 0-5 umgesetzt ([concept/familienplan.md](concept/familienplan.md), Anleitung [docs/FAMILIENPLAN.md](docs/FAMILIENPLAN.md)); noch auf echter Pi-Hardware zu verifizieren. Offen: Einbau auf dem Familien-Spiegel nach dem Pi-3-Fix (Phase 6) |
-| 12 | **Design-System 2.0 & mobile Version** – Bento-Stil (monochrom, Schwarz/Weiß als Aktionsfarbe), fünf Bereiche, Icon-Leiste am Desktop, Tab-Leiste am Handy | 🟡 Im Portal umgesetzt: neue Startseite (Status, Spiegel, Alarm, Familienplan, Wetter, Als Nächstes), Bereiche Start/Familie/Spiegel/Alarm/Mehr mit Reitern, Hell/Dunkel/Auto, eigene Symbole statt Emojis, volle Bildschirmbreite mit Spalten ab 1400 px ([concept/design-system.md](concept/design-system.md)). Offen: Dialoge statt Browser-Rückfragen, Fehler direkt am Feld, eigene Schrift lokal, Spiegel-Module und statische Seiten im neuen Stil |
+| 12 | **Design-System 2.0 & mobile Version** – Bento-Stil (monochrom, Schwarz/Weiß als Aktionsfarbe), fünf Bereiche, Icon-Leiste am Desktop, Tab-Leiste am Handy | 🟡 Im Portal umgesetzt: neue Startseite (Status, Spiegel, Alarm, Familienplan, Wetter, Als Nächstes), Bereiche Start/Familie/Spiegel/Alarm/Mehr mit Reitern, Hell/Dunkel/Auto, eigene Symbole statt Emojis, volle Bildschirmbreite mit Spalten ab 1400 px ([concept/design-system.md](concept/design-system.md)). Dialoge statt Browser-Rückfragen umgesetzt ([concept/overlays.md](concept/overlays.md)). Offen: Fehler direkt am Feld, eigene Schrift lokal, Spiegel-Module und statische Seiten im neuen Stil |
 | 13 | **LUMIRA als App für Handy und PC** | 🟡 Weg 1 (Web-App auf dem Startbildschirm) umgesetzt, Ideen in [concept/app.md](concept/app.md). Offen: Weg 2 (Android/iOS-App mit Kopplung per QR-Code, Tauri für PC), Weg 3 (HTTPS im Heimnetz, damit Android/PC „echt“ installieren) |
+| 14 | **Portal-Kompass: Logik und Hilfe** – jeder Bereich beantwortet eine Frage, gleicher Steckbrief je Modulseite (Bildschirm · Inhalt · Aussehen · Platz), Wirkungs-Marke an jedem Knopf, Hilfeseite „Was möchtest du tun?“ | 📋 Konzept als Entwurf (Artifact), noch nicht im Repo |
+| 15 | **Musik „Jetzt läuft“** – kleine Anzeige unten rechts, Quelle Home Assistant (alle Player im Haus), später LUMIRA als Spotify-Lautsprecher | 📋 Konzept fertig ([concept/musik.md](concept/musik.md)), offene Fragen vor dem Bau |
 
 **Legende:** ✅ erledigt · 🟡 in Arbeit / teilweise · 📋 geplant, noch nicht begonnen
 
