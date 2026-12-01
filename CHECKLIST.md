@@ -391,6 +391,12 @@ um den aktuellen Stand zu sehen.
 - [ ] Datum und Auswahlfelder auf denselben Aufklapper, Editoren am Handy als Blatt
 - [ ] Auf echtem iPhone und Android-Handy prüfen (Zurück-Taste, Blatt von unten)
 
+### Alarm: Weiterleitung an einen weiteren Webhook
+- [x] Portal: Alarm → „Alarm weiterleiten an“ (optional, nur http/https)
+- [x] Eingehender Alarm geht unverändert weiter (Methode, Query, Body, Content-Type),
+      ohne den Bildschirm aufzuhalten; keine Schleifen (`X-Lumira-Relay`); Test mit echtem Empfänger
+- [ ] Auf dem Pi mit echter aPager-Alarmierung prüfen
+
 ---
 
 ## 🐛 Bekannte Bugs

@@ -85,6 +85,28 @@ http://<raspberry-ip>:8090/home
 
 (GET im Browser oder `curl -X POST http://<raspberry-ip>:8090/home`)
 
+## Alarm weiterleiten
+
+Mit `relayUrl` (im Portal: **Alarm → Alarm weiterleiten an**) geht jeder
+eingehende Alarm zusätzlich an einen weiteren Webhook – **im Original**, so wie
+ihn die Melde-App geschickt hat:
+
+| | Weitergeleitet wird |
+|---|---|
+| Methode | POST bleibt POST, GET bleibt GET |
+| Body | Byte für Byte der empfangene Text (JSON, Formular, Text, XML …) |
+| `Content-Type` | wie empfangen |
+| Query | wird an die Ziel-Adresse angehängt; eigene Parameter der Ziel-Adresse (z. B. ein Schlüssel) bleiben |
+| Kopf `X-Lumira-Relay: 1` | markiert weitergeleitete Alarme |
+
+- Nur `/alarm` wird weitergeleitet, nicht `/clear` und `/home`.
+- Der Bildschirm wartet nie darauf: Ist das Ziel nicht erreichbar (Zeitlimit
+  5 s), steht nur ein Eintrag im Log – mit Rechnername, ohne die volle Adresse.
+- Keine Schleifen: Ein Alarm mit `X-Lumira-Relay` wird nicht noch einmal
+  weitergeleitet, auch wenn zwei LUMIRA-Geräte aufeinander zeigen.
+- Achtung Datenschutz: Die Einsatzdaten verlassen damit das Gerät. Nur Ziele
+  eintragen, denen man vertraut, möglichst mit `https://`.
+
 ## Home Assistant anbinden
 
 ### A) MagicMirror steuert Home Assistant (z. B. Licht bei Alarm)

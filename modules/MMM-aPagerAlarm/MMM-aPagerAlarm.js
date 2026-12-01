@@ -91,6 +91,7 @@ Module.register("MMM-aPagerAlarm", {
 		broadcastNotifications: true, // "APAGER_STATE" an andere Module senden
 		forwardTargets: [],           // URLs (z. B. Home Assistant Webhooks), die bei
 		                              // jedem Phasenwechsel ein POST { state, keyword, unit, time } erhalten
+		relayUrl: "",                 // Eingehenden Alarm unverändert (Original-Body) hierhin weiterleiten
 
 		// ---- Test ----------------------------------------------------
 		testMode: false,            // Beim Start automatisch einen Zustand zeigen
@@ -133,7 +134,8 @@ Module.register("MMM-aPagerAlarm", {
 			webhookPath: this.config.webhookPath,
 			clearPath: this.config.clearPath,
 			homePath: this.config.homePath,
-			forwardTargets: this.config.forwardTargets
+			forwardTargets: this.config.forwardTargets,
+			relayUrl: this.config.relayUrl
 		});
 
 		// Testmodus: nach kurzer Verzögerung gewünschten Zustand anzeigen

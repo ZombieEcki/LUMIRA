@@ -14,6 +14,7 @@ const bodyParser = require("body-parser");
 const http = require("http");
 const https = require("https");
 const { URL } = require("url");
+const { relay } = require("./relay");
 
 module.exports = NodeHelper.create({
 
@@ -74,16 +75,20 @@ module.exports = NodeHelper.create({
 		const self = this;
 		const app = express();
 
-		// JSON- und Formular-Bodies verarbeiten (aPager kann beides senden)
-		app.use(bodyParser.json());
-		app.use(bodyParser.urlencoded({ extended: true }));
+		// JSON- und Formular-Bodies verarbeiten (aPager kann beides senden).
+		// Den Original-Text merken: Er geht unverändert an relayUrl weiter (relay.js),
+		// auch bei anderen Formaten (die landen nur roh, ohne Felder).
+		const keepRaw = (req, res, buf) => { req.rawBody = buf; };
+		app.use(bodyParser.json({ verify: keepRaw }));
+		app.use(bodyParser.urlencoded({ extended: true, verify: keepRaw }));
+		app.use(bodyParser.raw({ type: (req) => !req._body, verify: keepRaw, limit: "1mb" }));
 
 		const path = this.config.webhookPath || "/alarm";
 		const port = this.config.webhookPort || 8080;
 
 		// Webhook-Endpunkt: aPager sendet hierhin einen HTTP POST
 		app.post(path, (req, res) => {
-			const data = req.body || {};
+			const data = Buffer.isBuffer(req.body) ? {} : (req.body || {});
 
 			const alarm = {
 				unit: data.unit || data.einheit || "",
@@ -95,6 +100,7 @@ module.exports = NodeHelper.create({
 
 			// Sofort an das Frontend-Modul weitergeben
 			self.sendSocketNotification("NEW_ALARM", alarm);
+			relay(self.config.relayUrl, req, console);
 
 			res.status(200).json({ status: "ok", received: alarm });
 		});
@@ -110,6 +116,7 @@ module.exports = NodeHelper.create({
 
 			console.log(self.name + ": Alarm (GET) empfangen ->", alarm);
 			self.sendSocketNotification("NEW_ALARM", alarm);
+			relay(self.config.relayUrl, req, console);
 
 			res.status(200).json({ status: "ok", received: alarm });
 		});

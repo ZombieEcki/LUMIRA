@@ -57,7 +57,8 @@
     "returnDuration": 30,
     "playSound": true,
     "soundFile": "",
-    "haWebhookUrl": ""
+    "haWebhookUrl": "",
+    "relayUrl": ""
   },
   "network": {
     "mode": "family",

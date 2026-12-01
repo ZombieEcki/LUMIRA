@@ -161,6 +161,7 @@ Unten steht ein vollständiges Beispiel, danach jede Option im Detail.
 | `locale` | Text | `"de-DE"` | Sprache für Datum/Uhrzeit. |
 | `broadcastNotifications` | bool | `true` | Sendet `APAGER_STATE` an andere Module (siehe unten). |
 | `forwardTargets` | Liste | `[]` | URLs (z. B. Home-Assistant-Webhooks), die bei jedem Phasenwechsel ein POST `{ state, keyword, unit, time }` erhalten. |
+| `relayUrl` | Text | `""` | Jeder eingehende Alarm (`/alarm`) geht **unverändert** hierhin weiter: gleiche Methode, Query, Body und Content-Type wie von der Melde-App. Siehe [WEBHOOK.md](WEBHOOK.md#alarm-weiterleiten). |
 
 ### Test
 

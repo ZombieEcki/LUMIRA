@@ -130,6 +130,10 @@ function validate(settings) {
 	if (!isValidUrlOrEmpty(settings.alarm && settings.alarm.haWebhookUrl)) {
 		throw new ValidationError("alarm.haWebhookUrl", "Home-Assistant-Webhook-URL ist ungültig");
 	}
+	const relay = settings.alarm && settings.alarm.relayUrl;
+	if (relay && (!/^https?:\/\//i.test(relay) ||!isValidUrlOrEmpty(relay) || relay.length > 500)) {
+		throw new ValidationError("alarm.relayUrl", "Weiterleitungs-Adresse muss mit http:// oder https:// beginnen");
+	}
 	const durations = ["alarmDuration", "infoDuration", "returnDuration"];
 	for (const key of durations) {
 		const v = Number(settings.alarm && settings.alarm[key]);

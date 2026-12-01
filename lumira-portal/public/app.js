@@ -401,6 +401,7 @@
     $("#returnDuration").value = s.alarm.returnDuration;
     setSwitch($("#sw-sound"), !!s.alarm.playSound);
     $("#haWebhookUrl").value = s.alarm.haWebhookUrl || "";
+    $("#relayUrl").value = s.alarm.relayUrl || "";
     $("#alarm-sound-hint").textContent = s.alarm.soundFile ? "Eigener Ton: " + s.alarm.soundFile : "Standardton";
     $("#alarm-sound-reset").hidden = !s.alarm.soundFile;
 
@@ -1135,7 +1136,8 @@
           infoDuration: Number($("#infoDuration").value),
           returnDuration: Number($("#returnDuration").value),
           playSound: switchOn($("#sw-sound")),
-          haWebhookUrl: $("#haWebhookUrl").value.trim()
+          haWebhookUrl: $("#haWebhookUrl").value.trim(),
+          relayUrl: $("#relayUrl").value.trim()
         }
       };
     }

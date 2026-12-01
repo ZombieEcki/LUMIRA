@@ -1339,6 +1339,11 @@
               LUMIRA sendet dann bei jedem Alarmphasenwechsel <code>{state, keyword, unit, time}</code> per POST.
               Ausführliche Anleitung: <code>docs/HOME_ASSISTANT.md</code> im Projekt.</p>
           </details>
+          <div class="field"><label for="relayUrl">Alarm weiterleiten an <span class="opt">(optional)</span></label>
+            <input type="url" class="mono-in" id="relayUrl" placeholder="https://beispiel.de/webhook/alarm">
+            <span class="save-hint">Jeder eingehende Alarm geht unverändert an diese Adresse – genau so, wie ihn die
+              Melde-App geschickt hat (gleiche Felder, gleiches Format). Damit verlassen die Einsatzdaten das
+              Heimnetz: nur Ziele eintragen, denen du vertraust, und möglichst https verwenden.</span></div>
           <div class="save-row"><button class="btn primary" data-save="alarm">Speichern</button>
             <span class="save-hint" data-savehint="alarm"></span></div>
         </div>

@@ -110,7 +110,8 @@ function buildModules(settings) {
 				soundFile: settings.alarm.soundFile || "alarm.mp3",
 				dimBackground: true,
 				showCountdown: true,
-				forwardTargets: settings.alarm.haWebhookUrl ? [settings.alarm.haWebhookUrl] : []
+				forwardTargets: settings.alarm.haWebhookUrl ? [settings.alarm.haWebhookUrl] : [],
+				relayUrl: settings.alarm.relayUrl || ""
 			}
 		});
 	}
