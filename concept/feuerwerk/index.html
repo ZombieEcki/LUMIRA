@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>LUMIRA Feuerwerk-Test</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+h1{position:fixed;left:5vw;top:4vh;margin:0;font-size:12vmin;line-height:1}
+p{position:fixed;left:5vw;bottom:3vh;margin:0;font-size:20px;color:#ccc}
+</style>
+<canvas id="c" aria-hidden="true"></canvas><h1 id="uhr"></h1><p id="takt">Messung läuft …</p>
+<script src="feuerwerk.js"></script>
+<script>
+// Dauerlast zum Messen: das dichte Finale hört nicht auf. „?sparsam“ an die Adresse hängen für die Pi-3-Stufe.
+const $ = i => document.getElementById(i), sparsam = new URLSearchParams(location.search).has('sparsam');
+const uhr = () => { $('uhr').textContent = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); };
+uhr(); setInterval(uhr, 1000);
+let n = 0, seit = 0, vor = 0, max = 0;
+feuerwerk($('c'), { sparsam, finale: Infinity, bild(t) {
+  if (!seit) { seit = vor = t; return; }
+  n++; max = Math.max(max, t - vor); vor = t;
+  if (t - seit < 5000) return;
+  $('takt').textContent = `${(n * 1000 / (t - seit)).toFixed(1).replace('.', ',')} von 30 Bildern pro Sekunde · längste Pause ${Math.round(max)} ms · ${sparsam ? 'sparsam' : 'voll'}`;
+  n = max = 0; seit = t;
+} }).start();
+</script></html>

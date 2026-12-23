@@ -26,6 +26,8 @@ Pi 3 ist das Testgerät. Nur Video muss auf beiden geprüft werden (Abschnitt 6)
 | System | Raspberry Pi OS Lite, 64-Bit |
 | Hintergrund-Videos | eigene Videos und YouTube, YouTube wird vorher getestet |
 | Fremde MagicMirror-Module | entfallen |
+| Bildrate | überall höchstens 30 Bilder pro Sekunde |
+| Feuerwerk | das aus „Feierabend!“ ([feuerwerk/](feuerwerk/feuerwerk.js)) |
 
 ## 2. Was heute läuft und wo es klemmt
 
@@ -80,7 +82,7 @@ kurz nachsehen, ob dort noch eins läuft.
 
 - **`lumira-anzeige`** (neuer Dienst):
   - lädt die Module, verteilt Nachrichten und liefert die Seite für den Browser;
-  - schaltet Module live ein und aus, ohne Neustart;
+  - schaltet Module in wenigen Sekunden ein und aus, nie mitten im Alarm;
   - behält die Alarm-Adresse auf Port 8090 bei. An aPager und Home Assistant
     muss niemand etwas ändern.
 - **`lumira-portal`** bleibt ein eigener Dienst. Stürzt das Portal ab, muss der
@@ -91,6 +93,9 @@ kurz nachsehen, ob dort noch eins läuft.
 - **Wächter:** systemd startet alles beim Einschalten und nach einem Absturz neu.
   Das ersetzt pm2. Bei vollem Speicher startet der Browser neu, aber nie während
   eines Alarms.
+- **Überwachen und Steuern** übernimmt das Portal, kein zusätzlicher Agent:
+  Gerätezustand mit Ampel, Warnung an Home Assistant, Bildschirm nach Zeitplan,
+  Herunterfahren und eine Diagnose-Datei ohne persönliche Daten.
 
 ### Warum Chromium?
 
@@ -113,11 +118,20 @@ kurz nachsehen, ob dort noch eins läuft.
 | H.264-Video | per Prozessor, 1080p mit 60 Bildern braucht rund 50 bis 60 % [14] | eigener Baustein. Ob Chromium ihn nutzt, zeigt Schritt 0 |
 | Eigene Videos | 1080p, 30 Bilder | 720p, 30 Bilder |
 | YouTube | 1080p mit 30 Bildern lief in einem Test am besten [12] | Versuch mit 480p, ohne Versprechen |
-| Feuerwerk, Schnee | live gezeichnet | weniger Funken oder fertige Videoschleife |
+| Feuerwerk, Schnee | live gezeichnet, 30 Bilder | weniger Funken und halbe Auflösung, notfalls fertige Videoschleife |
 
+- **Überall höchstens 30 Bilder pro Sekunde.** Das spart Rechenzeit und Wärme.
+  - Am einfachsten gibt der Pi selbst nur 30 Bilder pro Sekunde an den Monitor
+    aus. Der Browser sollte sich dann von allein daran halten, auch bei
+    Übergängen und YouTube. Ob das klappt und der Monitor es kann, zeigt Schritt 0.
+  - Kann er es nicht, begrenzen wir Effekte und eigene Videos einzeln.
+    Übergänge laufen dann mit 60 weiter, dauern aber nur kurz.
+- **Feuerwerk:** kommt aus „Feierabend!“ und liegt in
+  [feuerwerk/feuerwerk.js](feuerwerk/feuerwerk.js), fest auf 30 Bilder begrenzt.
+  Die Testseite [feuerwerk/index.html](feuerwerk/index.html) zeigt die Bildrate
+  bei Dauerlast, mit `?sparsam` in der Stufe für den Pi 3.
 - **Eigene Videos:** Das Portal wandelt jeden Upload in H.264 mit 30 Bildern um.
-  Mehr Bilder kosten auf dem Pi 5 nur Rechenzeit und Wärme. Für GIFs macht das
-  Portal das heute schon.
+  Für GIFs macht es das heute schon.
 - **Anlässe mit Datum:** Silvester ab 23:59 Uhr mit Countdown und Feuerwerk,
   Schnee im Advent, Konfetti am Geburtstag. Der Alarm unterbricht sofort.
 - **YouTube:** wird in Schritt 0 auf beiden Geräten getestet.
@@ -174,14 +188,17 @@ braucht beim ersten Start Internet, dauert lange und kann mittendrin scheitern.
 
 ## 8. Umsetzung in Schritten
 
+Genauer Plan mit Tests und dem Umstieg eines vorhandenen MagicMirror:
+[eigene-anzeige-plan.md](eigene-anzeige-plan.md).
+
 Jeder Schritt ist für sich nutzbar, und bis Schritt 2 führt ein Knopf zurück zu
 MagicMirror.
 
 | Schritt | Was | Fertig, wenn |
 |---|---|---|
-| **0 Messen** | Pi OS Lite mit Chromium auf Pi 5 und Pi 3, je mit `cage` und `labwc`. Je 10 Minuten Alltag, eigenes Video, YouTube und Feuerwerk. | Bilder pro Sekunde, Prozessor, Speicher und Temperatur stehen in einer Tabelle. YouTube, Speichergröße und Kühlung sind entschieden |
+| **0 Messen** | Pi OS Lite mit Chromium auf Pi 5 und Pi 3, je mit `cage` und `labwc`. Je 10 Minuten Alltag, eigenes Video, YouTube und Feuerwerk. Dazu die Ausgabe mit 30 statt 60 Bildern. | Bilder pro Sekunde, Prozessor, Speicher und Temperatur stehen in einer Tabelle. YouTube, Speichergröße und Kühlung sind entschieden |
 | **1 Anzeige** | `lumira-anzeige` bauen, läuft neben MagicMirror. Vergleich Bild für Bild. | alle 11 Module und alle Alarm-Phasen sehen gleich aus |
-| **2 Umstieg** | Chromium und systemd statt Electron und pm2. Danach entfallen `electron-fix.js`, die Updates für MagicMirror und fremde Module und die `config.js`. | der Familien-Spiegel (Pi 3) läuft 7 Tage ohne Neustart von Hand |
+| **2 Umstieg** | Chromium und systemd statt Electron und pm2. Danach entfallen `electron-fix.js` und die Updates für MagicMirror und fremde Module. Die `config.js` bleibt als Übergabedatei. | der Familien-Spiegel (Pi 3) läuft 7 Tage ohne Neustart von Hand |
 | **3 Video und Anlässe** | Umwandlung, Leistungsstufe, Feuerwerk, Schnee, Konfetti | auf dem Pi 5 ruckelt nichts sichtbar, auf dem Pi 3 bleibt der Alltag flüssig |
 | **4 SD-Karte** | Image für den Pi 5 bauen, Erststart, Schreibschutz | eine frische Karte ist ohne Tastatur und ohne SSH eingerichtet |
 | **5 System-Updates** | zwei Bereiche mit automatischem Zurück | ein absichtlich kaputtes Update fällt von selbst zurück |
