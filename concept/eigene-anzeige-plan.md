@@ -45,7 +45,7 @@ Pi 5 nachgeholt werden.
 
 - Raspberry Pi OS Lite, 64-Bit (Debian 13). Verkauf auf dem Pi 5, Test auf dem Pi 3.
 - Überall höchstens 30 Bilder pro Sekunde.
-- Die 11 Module unter `modules/` bleiben unverändert. Einzige Ausnahme: Task 4 darf Texte zum Live-Bild ändern.
+- Die 11 Module unter `modules/` bleiben unverändert. Einzige Ausnahme: Task 4 darf das Live-Bild in `MMM-LumiraStatus` anpassen.
 - Alarm-Adresse bleibt Port 8090, Portal bleibt Port 8092 und ein eigener Dienst.
 - `lumira-anzeige` lauscht nur auf `127.0.0.1:8080`. MagicMirror war im ganzen Heimnetz offen.
 - `~/MagicMirror` wird nie gelöscht. Beschrieben wird dort nur die `config.js`, und nur beim Zurückschalten, mit Sicherung und nur wenn LUMIRA sie erzeugt hat.
@@ -82,17 +82,17 @@ Umrechnung. Bei manchen Einstellungen startet die Anzeige deshalb kurz neu
 **Interfaces:**
 - Produces: `messen/index.html?szene=alltag|video|youtube|feuerwerk[&sparsam][&v=<YouTube-ID>]`; `messen.sh <szene> [minuten=10]` schreibt `ergebnis/<modell>-<szene>.csv` mit den Spalten `zeit;cpu_prozent;ram_mb;temp_c;gedrosselt`
 
-- [ ] **Step 1:** `messen/index.html` bauen. Jede Szene zeigt unten Bilder pro Sekunde und die längste Pause der letzten 5 Sekunden, bei `video` zusätzlich verlorene Bilder aus `getVideoPlaybackQuality()`. `alltag` zeigt eine Uhr mit Sekunden, drei Kacheln und alle 10 Sekunden eine Überblendung.
-- [ ] **Step 2:** `messen.sh` bauen. Alle 5 Sekunden eine Zeile aus `/proc/stat`, `/proc/meminfo`, `vcgencmd measure_temp` und `vcgencmd get_throttled`. Fehlt das Testvideo, erzeugt es `ffmpeg` selbst: `testsrc2`, H.264, 30 Bilder, 720p und 1080p, 60 Sekunden.
-- [ ] **Step 3:** Am PC prüfen: Jede Szene öffnen. Erwartet: `feuerwerk` meldet 28 bis 31 Bilder, die Konsole ist leer.
-- [ ] **Step 4:** `README.md` als Anleitung in Einzelschritten: Karte mit Pi OS Lite beschreiben, `chromium`, `labwc`, `cage`, `wlr-randr`, `grim` und `ffmpeg` installieren, Szenen starten, Ergebnisse zurückkopieren.
-- [ ] **Step 5:** Commit: `Messpaket für Pi 3 und Pi 5`
+- [x] **Step 1:** `messen/index.html` bauen. Jede Szene außer `youtube` (fremde Seite, dort zählt das Auge) zeigt unten Bilder pro Sekunde und die längste Pause, `alltag` nur während der Überblendung, bei `video` zusätzlich verlorene Bilder aus `getVideoPlaybackQuality()`. `alltag` zeigt eine Uhr mit Sekunden, drei Kacheln und alle 10 Sekunden eine Überblendung.
+- [x] **Step 2:** `messen.sh` bauen. Alle 5 Sekunden eine Zeile aus `/proc/stat`, `/proc/meminfo`, `vcgencmd measure_temp` und `vcgencmd get_throttled`. Fehlt das Testvideo, erzeugt es `ffmpeg` selbst: `testsrc2`, H.264, 30 Bilder, 720p und 1080p, 60 Sekunden.
+- [x] **Step 3:** Am PC prüfen: Jede Szene öffnen. Erwartet: `feuerwerk` meldet 28 bis 31 Bilder, die Konsole ist leer.
+- [x] **Step 4:** `README.md` als Anleitung in Einzelschritten: Karte mit Pi OS Lite beschreiben, `chromium`, `labwc`, `cage`, `wlr-randr`, `grim` und `ffmpeg` installieren, Szenen starten, Ergebnisse zurückkopieren.
+- [x] **Step 5:** Commit: `Messpaket für Pi 3 und Pi 5`
 
 ### Messung auf dem Gerät (gemeinsam)
 
 - [ ] Je Gerät alle vier Szenen à 10 Minuten mit `labwc`. Mit `cage` nur `video` und `youtube`.
 - [ ] `wlr-randr` zeigt, ob der Monitor 30 Hz anbietet. Wenn ja: Szene `alltag` damit wiederholen und prüfen, ob der Browser wirklich nur 30 Bilder zeichnet.
-- [ ] Drehung ins Hochformat, Ton über HDMI und Bildschirmfoto mit `grim` je einmal prüfen.
+- [ ] Mauszeiger unsichtbar? Drehung ins Hochformat, Ton über HDMI und Bildschirmfoto mit `grim` je einmal prüfen.
 - [ ] Tabelle in `messen/ERGEBNIS.md` eintragen.
 
 **Weiter mit B, wenn** `alltag` auf dem Pi 3 ohne sichtbares Ruckeln läuft. Sonst zuerst besprechen.
@@ -178,7 +178,7 @@ test("Modul bleibt aus, solange noch eine Sperre besteht", () => {
 ```
 
 - [ ] **Step 2:** `npm test`. Erwartet: FAIL.
-- [ ] **Step 3:** Seite bauen. Bereiche und Ränder von MagicMirror nachbilden (Rand 60 px, Klassen `region`, `container`, `module`, `module-content`, alle verwendeten Positionen einschließlich `fullscreen_above`). POST-Nachrichten je Seite nacheinander senden, damit die Reihenfolge stimmt. Verbindung weg: von selbst neu verbinden. Neue Startkennung: neu laden, sobald `neuLadenErlaubt` es zulässt. Den Zustand liefert `APAGER_STATE`. Sind alle Module gestartet, `POST /bereit` senden.
+- [ ] **Step 3:** Seite bauen. In den Kopf gehört `<meta name="google" content="notranslate">`, sonst blendet Chromium ein Übersetzungsfenster ein (im Container gesehen, `--disable-features=Translate` half nicht). Bereiche und Ränder von MagicMirror nachbilden (Rand 60 px, Klassen `region`, `container`, `module`, `module-content`, alle verwendeten Positionen einschließlich `fullscreen_above`). POST-Nachrichten je Seite nacheinander senden, damit die Reihenfolge stimmt. Verbindung weg: von selbst neu verbinden. Neue Startkennung: neu laden, sobald `neuLadenErlaubt` es zulässt. Den Zustand liefert `APAGER_STATE`. Sind alle Module gestartet, `POST /bereit` senden.
 - [ ] **Step 4:** `npm test`. Erwartet: PASS.
 - [ ] **Step 5: Vergleich Bild für Bild am PC.** MagicMirror und neue Anzeige nacheinander mit derselben erfundenen Konfiguration bei 1080 × 1920 fotografieren: Alltag Classic, Alltag Free, Alarm, Einsatz, Rückkehr, Klingel, Diashow, Setup-Hinweis. Erwartet: keine Kachel an anderer Stelle, gleiche Schrift.
 - [ ] **Step 6:** Commit: `lumira-anzeige: Seite mit allen 11 Modulen`
@@ -209,9 +209,9 @@ test("startet den Browser nach 2 Minuten ohne Seite neu, nicht vorher", async ()
 ```
 
 - [ ] **Step 2:** `npm test`. Erwartet: FAIL. Danach `waechter.js` bauen, erwartet: PASS.
-- [ ] **Step 3:** `start-bildschirm.sh` bauen. Ist `graphical.target` das Startziel, nutzt es die vorhandene Desktop-Sitzung (`wayland-0`). Sonst startet es das in A gewählte Fensterprogramm. Bildrate und Drehung stehen in `~/.lumira/bildschirm.conf`. Chromium läuft mit `--kiosk`, `--autoplay-policy=no-user-gesture-required`, `--noerrdialogs` und eigenem Profilordner.
+- [ ] **Step 3:** `start-bildschirm.sh` bauen. Ist `graphical.target` das Startziel, nutzt es die vorhandene Desktop-Sitzung (`wayland-0`). Sonst startet es das in A gewählte Fensterprogramm. Bildrate und Drehung stehen in `~/.lumira/bildschirm.conf`. Chromium läuft mit `--kiosk`, `--autoplay-policy=no-user-gesture-required`, `--noerrdialogs` und eigenem Profilordner. Der Mauszeiger darf nicht zu sehen sein, auch ohne angeschlossene Maus prüfen.
 - [ ] **Step 4:** Dienste anlegen, beide mit `Restart=always`, als normaler Benutzer. `lumira-bildschirm` hängt an `lumira-anzeige` (`BindsTo`, `After`). `lumira-bildschirm` bekommt `PAMName=login` und `TTYPath=/dev/tty1`.
-- [ ] **Step 5:** Auf der Test-Karte prüfen: Strom aus und an. Erwartet: Bild ohne Eingriff da. `pkill chromium`: Bild kommt wieder. Live-Bild im Portal zeigt den Bildschirm (`screenshot.js` nutzt dann den vorhandenen Weg über `grim`).
+- [ ] **Step 5:** Auf der Test-Karte prüfen: Strom aus und an. Erwartet: Bild ohne Eingriff da. `pkill chromium`: Bild kommt wieder. Live-Bild im Portal zeigt den Bildschirm (`screenshot.js` nutzt dann den vorhandenen Weg über `grim`). Achtung: Unter Debian 13 kann `grim` kein JPEG („jpeg support disabled“, im Container geprüft). Schlägt JPEG fehl, dort PNG aufnehmen und als `image/png` ausliefern, mit Test in `mirror-screenshot.test.js`.
 - [ ] **Step 6:** Commit: `lumira-anzeige: Vollbild-Start mit Wächter`
 
 ---

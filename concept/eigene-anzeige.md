@@ -27,7 +27,7 @@ Pi 3 ist das Testgerät. Nur Video muss auf beiden geprüft werden (Abschnitt 6)
 | Hintergrund-Videos | eigene Videos und YouTube, YouTube wird vorher getestet |
 | Fremde MagicMirror-Module | entfallen |
 | Bildrate | überall höchstens 30 Bilder pro Sekunde |
-| Feuerwerk | das aus „Feierabend!“ ([feuerwerk/](feuerwerk/feuerwerk.js)) |
+| Feuerwerk | das aus „Feierabend!“ ([messen/feuerwerk.js](../messen/feuerwerk.js)) |
 
 ## 2. Was heute läuft und wo es klemmt
 
@@ -127,9 +127,9 @@ kurz nachsehen, ob dort noch eins läuft.
   - Kann er es nicht, begrenzen wir Effekte und eigene Videos einzeln.
     Übergänge laufen dann mit 60 weiter, dauern aber nur kurz.
 - **Feuerwerk:** kommt aus „Feierabend!“ und liegt in
-  [feuerwerk/feuerwerk.js](feuerwerk/feuerwerk.js), fest auf 30 Bilder begrenzt.
-  Die Testseite [feuerwerk/index.html](feuerwerk/index.html) zeigt die Bildrate
-  bei Dauerlast, mit `?sparsam` in der Stufe für den Pi 3.
+  [messen/feuerwerk.js](../messen/feuerwerk.js), fest auf 30 Bilder begrenzt.
+  Das Messpaket [messen/](../messen/README.md) zeigt die Bildrate bei Dauerlast,
+  auch in der sparsamen Stufe für den Pi 3.
 - **Eigene Videos:** Das Portal wandelt jeden Upload in H.264 mit 30 Bildern um.
   Für GIFs macht es das heute schon.
 - **Anlässe mit Datum:** Silvester ab 23:59 Uhr mit Countdown und Feuerwerk,

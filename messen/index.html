@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de" translate="no"><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width">
+<title>LUMIRA Messung</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Roboto,system-ui,sans-serif;overflow:hidden;cursor:none}
+canvas,video,iframe,.bild{position:fixed;inset:0;width:100%;height:100%;border:0}
+video{object-fit:cover}
+.bild{opacity:0;transition:opacity 2s}.bild.an{opacity:1}
+.b1{background:linear-gradient(160deg,#12324a,#04101c)}.b2{background:linear-gradient(160deg,#4a2412,#1c0a04)}
+h1{position:fixed;left:5vw;top:4vh;margin:0;font-size:12vmin;line-height:1;font-variant-numeric:tabular-nums}
+.kachel{position:fixed;left:5vw;width:42vmin;padding:2vmin;border-radius:2vmin;background:rgba(255,255,255,.12);font-size:3vmin}
+#takt{position:fixed;left:5vw;bottom:3vh;margin:0;padding:.3em .6em;background:rgba(0,0,0,.6);font-size:20px}
+</style>
+<div id="szene"></div><h1 id="uhr"></h1><p id="takt">Messung läuft …</p>
+<script src="feuerwerk.js"></script>
+<script>
+// Aufruf: ?szene=alltag|video|youtube|feuerwerk  [&sparsam]  [&p=720|1080]  [&v=<YouTube-ID>]
+// Alle 5 Sekunden geht eine Zeile „MESSUNG bilder=…;pause=…;verloren=…“ in die Konsole, messen.sh sammelt sie ein.
+const $ = i => document.getElementById(i), q = new URLSearchParams(location.search), szene = q.get('szene') || 'feuerwerk';
+const komma = n => n.toFixed(1).replace('.', ',');
+const uhr = () => { $('uhr').textContent = new Date().toLocaleTimeString('de-DE'); };
+uhr(); setInterval(uhr, 1000);
+
+const melden = (bilder, pause, verloren = 0) => {
+  console.log(`MESSUNG bilder=${bilder.toFixed(1)};pause=${Math.round(pause)};verloren=${verloren}`);
+  $('takt').textContent = `${szene} · ${komma(bilder)} Bilder pro Sekunde · längste Pause ${Math.round(pause)} ms · ${verloren} verloren`;
+};
+// Zählt gezeichnete Bilder und meldet nach `dauer` ms
+const zaehler = dauer => {
+  let n = 0, seit = 0, vor = 0, max = 0;
+  return t => {
+    if (!seit) { seit = vor = t; return; }
+    n++; max = Math.max(max, t - vor); vor = t;
+    if (t - seit >= dauer) { melden(n * 1000 / (t - seit), max); n = max = seit = 0; }
+  };
+};
+
+const szenen = {
+  feuerwerk() {
+    $('szene').innerHTML = '<canvas id="c"></canvas>';
+    feuerwerk($('c'), { sparsam: q.has('sparsam'), finale: Infinity, bild: zaehler(5000) }).start();
+  },
+  // Gemessen wird nur während der Überblendung: Dauerndes Mitzählen würde den Ruhezustand verfälschen
+  alltag() {
+    $('szene').innerHTML = '<div class="bild b1 an"></div><div class="bild b2"></div>' +
+      ['Termine heute', 'Wetter 4 °C', 'Müll rausbringen'].map((t, i) => `<div class="kachel" style="top:${32 + i * 14}vh">${t}</div>`).join('');
+    setInterval(() => {
+      document.querySelectorAll('.bild').forEach(b => b.classList.toggle('an'));
+      const z = zaehler(1800), ende = performance.now() + 2000;
+      requestAnimationFrame(function f(t) { z(t); if (t < ende) requestAnimationFrame(f); });
+    }, 10000);
+  },
+  video() {
+    $('szene').innerHTML = '<video muted loop autoplay playsinline></video>';
+    const v = document.querySelector('video');
+    const fehlt = () => { $('takt').textContent = 'Testvideo fehlt oder lässt sich nicht abspielen'; console.log('MESSUNG-FEHLER Video'); };
+    v.onerror = fehlt;
+    // Erst ganz laden: Der kleine Server von messen.sh kann nicht springen, die Wiederholung bliebe sonst hängen
+    fetch(`video-${q.get('p') === '1080' ? 1080 : 720}.mp4`).then(r => { if (!r.ok) throw r; return r.blob(); }).then(b => { v.src = URL.createObjectURL(b); }).catch(fehlt);
+    let vor = 0, max = 0, alt = v.getVideoPlaybackQuality(), seit = performance.now();
+    v.requestVideoFrameCallback(function f(t) { if (vor) max = Math.max(max, t - vor); vor = t; v.requestVideoFrameCallback(f); });
+    setInterval(() => {
+      const neu = v.getVideoPlaybackQuality(), jetzt = performance.now(), verloren = neu.droppedVideoFrames - alt.droppedVideoFrames;
+      melden((neu.totalVideoFrames - alt.totalVideoFrames - verloren) * 1000 / (jetzt - seit), max, verloren);
+      alt = neu; seit = jetzt; max = 0;
+    }, 5000);
+  },
+  // Fremde Seite: Bildrate lässt sich nicht auslesen, hier zählen Auge und Prozessorlast
+  youtube() {
+    const id = (q.get('v') || '').replace(/[^\w-]/g, '');
+    $('takt').textContent = id ? 'youtube · bitte mit dem Auge beurteilen' : 'YouTube-Kennung fehlt: &v=…';
+    if (id) $('szene').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  },
+};
+(szenen[szene] || (() => { $('takt').textContent = 'Unbekannte Szene: ' + szene; }))();
+</script></html>
