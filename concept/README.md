@@ -15,6 +15,7 @@ sind. Aktueller Umsetzungsstand jeweils in [CHECKLIST.md](../CHECKLIST.md).
 | [benutzerkonten.md](benutzerkonten.md) | Eigenes Konto je Familienmitglied: Erwachsene verwalten, Kinder sehen den Familienplan und haken ihre Dienste ab |
 | [overlays.md](overlays.md) | Overlays im Portal: Rückfrage, Hinweis mit Rückgängig, Aufklapper, Blatt – eine Logik; Familien-Overlay neu |
 | [musik.md](musik.md) | „Jetzt läuft“ unten rechts: ein Modul, Quellen Home Assistant (empfohlen), LUMIRA als Spotify-Lautsprecher, Spotify direkt |
+| [eigene-anzeige.md](eigene-anzeige.md) | LUMIRA ohne MagicMirror: eigene schlanke Anzeige mit denselben Modulen, Raspberry Pi OS Lite, Verkauf auf dem Pi 5, fertige SD-Karte |
 
 Neue Ideen kommen als eigene Markdown-Datei hierher, sobald sie über eine
 kurze Notiz hinaus konkret genug sind, um sie auszuformulieren.
